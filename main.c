@@ -1,4 +1,5 @@
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,7 +69,17 @@ int main(int argc, char **argv) {
     float best = 0.0f;
 
     if (argc > 1) {
-        count = atoi(*(argv + 1));
+        char *endptr = NULL;
+        long parsed = strtol(*(argv + 1), &endptr, 10);
+        if (endptr == *(argv + 1) || *endptr != '\0') {
+            printf("Invalid input. Please provide a whole number >= 2.\n");
+            return 1;
+        }
+        if (parsed > INT_MAX || parsed < INT_MIN) {
+            printf("Number out of range for this program.\n");
+            return 1;
+        }
+        count = (int)parsed;
     }
     if (count < 2) {
         printf("Please use a number >= 2.\n");
@@ -77,6 +88,10 @@ int main(int argc, char **argv) {
 
     srand((unsigned int)time(NULL));
 
+    if ((size_t)count > ((size_t)-1) / sizeof(Drone)) {
+        printf("Requested number is too large.\n");
+        return 1;
+    }
     drones = (Drone *)malloc((size_t)count * sizeof(Drone));
     if (drones == NULL) {
         printf("Memory allocation failed.\n");
